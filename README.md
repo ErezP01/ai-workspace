@@ -4,7 +4,7 @@
 
 **Latest version: v3 (22 December 2026).** The file below is always the current version.
 
-[`cti-kb-bootstrap-prompt.md`](cti-kb-bootstrap-prompt.md) is a single prompt for Claude Code that
+[`cti-kb-bootstrap-prompt-v3.md`](cti-kb-bootstrap-prompt-v3.md) is a single prompt for Claude Code that
 sets up a long-lived threat-intelligence knowledge base in a GitLab repository:
 
 - research threads (each analyst and Claude on their own linked page), findings, methods, reports, dossiers and sources with a strict frontmatter schema
