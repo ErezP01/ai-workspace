@@ -1,1 +1,18 @@
 # ai-workspace
+
+## CTI knowledge base bootstrap prompt
+
+[`cti-kb-bootstrap-prompt.md`](cti-kb-bootstrap-prompt.md) is a single prompt for Claude Code that
+sets up a long-lived threat-intelligence knowledge base in a GitLab repository:
+
+- markdown findings, hunts, dossiers, sources and products with a strict frontmatter schema
+- `kb`, a Python CLI (stdlib + PyYAML): formatter, validator, link checker, property queries, lint, trace, indexes
+- `CLAUDE.md`, Claude Code hooks, skills and subagents
+- GitLab MCP / `glab` / REST integration, issue and MR templates, labels, CODEOWNERS, CI
+- Obsidian config, templates and Bases views
+- an end-to-end acceptance test on fictional sample data
+
+It is written for an airgapped environment. Paste everything below the line in the file into
+Claude Code at the root of a fresh clone of the target GitLab project.
+
+All sample names, handles, domains and IPs in it are fictional.
