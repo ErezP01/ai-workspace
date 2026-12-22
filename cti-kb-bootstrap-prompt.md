@@ -51,10 +51,14 @@ Work carefully. This system must still be correct and searchable in five years.
    `docs/DECISIONS.md`.
 7. **Everything idempotent.** Every script can be re-run safely. The formatter's
    output must be stable (running it twice changes nothing).
-8. **No real intelligence in examples.** Sample content uses the fictional actor
-   `EMBER-17`, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)
-   and `.example` domains, lives only under `examples/`, and is excluded from real
-   indexes.
+8. **No sample data in the repository.** Every concrete value in this prompt
+   (`EMBER-17`, `ember-17`, `SRC-012`, the IDs, dates and titles) only illustrates a
+   format. Never create files from them. Do not create an `examples/` folder or commit
+   sample findings, actors, sources, hunts or playbooks. Test data for §12 is
+   generated at runtime in a temporary directory outside the repo (`mktemp -d`),
+   uses obviously fictional names, documentation IP ranges (192.0.2.0/24,
+   198.51.100.0/24, 203.0.113.0/24) and `.example` domains, and is deleted afterwards.
+   The repository starts empty of intelligence: the first real content comes from us.
 9. Use the task list. Keep a running `docs/SETUP_LOG.md` of what you did and verified.
 
 ## 1. Discovery (run, then report in a short table)
@@ -86,8 +90,7 @@ Work carefully. This system must still be correct and searchable in five years.
 5. Default TLP for new findings [AMBER]. Products default [AMBER].
 6. Will an AI review job run in CI with access to Claude from runners [no; optional job
    left disabled].
-7. Should I seed the `examples/` sample data for testing [yes].
-8. Review rule: how many approvals for `reviewed` status; personnel needs two [1 / 2].
+7. Review rule: how many approvals for `reviewed` status; personnel needs two [1 / 2].
 
 ## 3. Repository layout
 
@@ -125,8 +128,8 @@ Create exactly this (folders by **kind**, never by topic; topic lives in propert
 ├── tools/
 │   ├── kb                        # executable entry point (python3)
 │   └── kb_lib/                   # the implementation (see §5)
-├── tests/                        # unit tests + fixtures for kb (stdlib unittest)
-├── examples/                     # fictional EMBER-17 sample data (excluded from views)
+├── tests/                        # unit tests for kb (stdlib unittest); fixtures are
+│                                 # generated in temp dirs at runtime, never committed
 ├── docs/
 │   ├── RUNBOOK.md                # analyst day-to-day guide
 │   ├── GITLAB_SETUP.md           # settings I must apply by hand
@@ -155,6 +158,9 @@ semantic depends on them. Every area that has its own rules gets a short local
 are the per-domain sub-schemas, so the root file stays short.
 
 ## 4. Data model
+
+All concrete values in this section (actor names, source IDs, document IDs, dates,
+titles) are illustrative only. They define formats; do not create files from them.
 
 ### 4.1 IDs
 
@@ -397,7 +403,7 @@ material in files next to SKILL.md.
 | `source-eval` | Adding a source or recording a hit/miss | update `sources/SRC-NNN.md` track record with dated entries and finding links; propose reliability changes as an MR note, don't change silently |
 | `dossier-refresh` | After findings for an actor are reviewed, or L005 fires | rebuild each dossier section from reviewed findings only; keep Changelog append-only; every sentence cites; mark open leads from drafts separately |
 | `obsidian-format` | Writing anything humans read in Obsidian | properties rules, wikilinks/embeds, callouts for warnings, `.base` syntax (filters, views, order) with 2–3 verified examples. **If a vendored copy of `kepano/obsidian-skills` exists, install those skills instead (copy into `.claude/skills/`) and make this skill a thin pointer to them.** |
-| `hunt-<playbook>` | One per real playbook (start with a template `hunt-template`) | the exact queries/pivots that worked before, known dead ends, OPSEC limits, what to record. I will add real ones; create `hunt-template` and the example `hunt-ember-tls` under examples |
+| `hunt-<playbook>` | One per real playbook (start with a template `hunt-template`) | the exact queries/pivots that worked before, known dead ends, OPSEC limits, what to record. I will add real ones; create only `hunt-template` (structure and instructions, no actor-specific content) |
 
 ## 9. Subagents (`.claude/agents/<name>.md`)
 
@@ -493,33 +499,44 @@ access control, MCP server enablement, bot/service account for CI.
   never edit `views/` and `raw/`, how to create a finding from a template, how to
   commit).
 
-## 12. Examples and end-to-end acceptance test
+## 12. End-to-end acceptance test (temporary data only)
 
-Seed `examples/` with the fictional EMBER-17 set (2 actors with an alias pair, 3
-sources, ~12 findings over 2024–2026 including: one superseded finding, one
-contradiction pair, one finding using a vendor alias instead of the slug, one draft
-older than 14 days, two Censys findings in November 2025, one finding that spawned a
-follow-up). Make `kb` accept `--root examples` so everything can run against it.
+`kb` accepts `--root DIR` so it can run against any directory. Write
+`tests/make_fixture.py`, which builds a throwaway knowledge base in a temporary
+directory (`mktemp -d`) that copies this repo's `schema/` and `templates/` and adds
+fictional data: 2 actors with an alias pair, 3 sources, ~12 findings over three years
+including one superseded finding, one contradiction pair, one finding that uses a
+vendor alias instead of the slug, one draft older than 14 days, two findings with
+`tools: [censys]` in the same month, and one finding that spawned a follow-up. The
+script prints the directory path; the tests delete it afterwards. Nothing from it is
+ever committed.
 
 Then prove the system works, and record each result in `docs/SETUP_LOG.md`:
 
 1. `python3 -m unittest` passes (formatter idempotence, ID allocation, validator,
-   links, each lint rule has a failing and passing fixture).
-2. `kb --root examples query tools=censys --from 2025-11-01 --to 2025-11-30` returns
-   exactly the two November Censys findings.
-3. `kb --root examples lint` reports at least: L003 (alias), L006 (contradiction),
-   L008 (old draft), L007 if seeded.
-4. `kb --root examples trace <spawned finding>` shows issue → hunt → finding →
+   links, each lint rule has a failing and passing case). Unit tests build their own
+   minimal files in temp dirs.
+2. `kb --root $TMP query tools=censys --from <month start> --to <month end>` returns
+   exactly the two Censys findings of that month.
+3. `kb --root $TMP lint` reports at least L003 (alias), L006 (contradiction),
+   L007 (superseded-but-cited) and L008 (old draft).
+4. `kb --root $TMP trace <spawned finding>` shows issue → hunt → finding →
    follow-up.
-5. Hooks: show that writing to `raw/` is blocked, that setting `status: reviewed` is
-   blocked, that `git push origin main` is blocked, that a malformed finding gets
-   formatter/validator feedback, and that SessionStart prints the brief.
-6. `kb fmt --check` and the pre-commit hook pass on the whole repo.
-7. GitLab: with my approval, create the labels, one test issue `type::hunt`, run
-   `start-hunt` → `log-finding` → `wrap-up` on the examples, open a draft MR, and show
-   the CI result. Then close the test issue.
-8. `kb index` output renders correctly in GitLab (open one generated page) and the
-   `.base` files open in Obsidian (I'll check; list them for me).
+5. Hooks: in a temporary scratch copy of the repo, show that writing to `raw/` is
+   blocked, that setting `status: reviewed` is blocked, that `git push origin main` is
+   blocked, that a malformed finding gets formatter/validator feedback, and that
+   SessionStart prints the brief. Delete the scratch copy afterwards.
+6. `kb fmt --check` and the pre-commit hook pass on the whole (empty-of-intel) repo.
+7. GitLab: with my approval, create the labels and one test issue `type::hunt`. On a
+   throwaway branch `test/kb-selftest`, run `start-hunt` → `log-finding` → `wrap-up`
+   with one obviously fictional finding, open a draft MR, and show the CI result.
+   Then close the MR without merging, delete the branch, and close the test issue.
+   Confirm `main` contains no test content.
+8. `kb index` runs cleanly on the empty repo, and against `$TMP` its generated pages
+   render in GitLab-flavoured markdown and its `.base` files are valid (list them so I
+   can open them in Obsidian).
+9. Delete every temporary directory and scratch copy you created, and state in
+   SETUP_LOG.md that you did.
 
 ## 13. Deliverables and finish
 

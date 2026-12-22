@@ -10,7 +10,7 @@ sets up a long-lived threat-intelligence knowledge base in a GitLab repository:
 - `CLAUDE.md`, Claude Code hooks, skills and subagents
 - GitLab MCP / `glab` / REST integration, issue and MR templates, labels, CODEOWNERS, CI
 - Obsidian config, templates and Bases views
-- an end-to-end acceptance test on fictional sample data
+- an end-to-end acceptance test on temporary fictional data that is never committed
 
 It is written for an airgapped environment. Paste everything below the line in the file into
 Claude Code at the root of a fresh clone of the target GitLab project.
