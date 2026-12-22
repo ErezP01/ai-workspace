@@ -5,7 +5,7 @@
 [`cti-kb-bootstrap-prompt.md`](cti-kb-bootstrap-prompt.md) is a single prompt for Claude Code that
 sets up a long-lived threat-intelligence knowledge base in a GitLab repository:
 
-- markdown findings, hunts, dossiers, sources and products with a strict frontmatter schema
+- research threads (each analyst and Claude on their own linked page), findings, methods, reports, dossiers and sources with a strict frontmatter schema
 - `kb`, a Python CLI (stdlib + PyYAML): formatter, validator, link checker, property queries, lint, trace, indexes
 - `CLAUDE.md`, Claude Code hooks, skills and subagents
 - GitLab MCP / `glab` / REST integration, issue and MR templates, labels, CODEOWNERS, CI
