@@ -2,6 +2,8 @@
 
 ## CTI knowledge base bootstrap prompt
 
+**Latest version: v3 (22 December 2026).** The file below is always the current version.
+
 [`cti-kb-bootstrap-prompt.md`](cti-kb-bootstrap-prompt.md) is a single prompt for Claude Code that
 sets up a long-lived threat-intelligence knowledge base in a GitLab repository:
 

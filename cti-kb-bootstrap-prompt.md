@@ -1,5 +1,10 @@
 # Bootstrap prompt: CTI knowledge base (GitLab + Claude Code + Obsidian)
 
+> **This is the latest version (v3, 22 December 2026).** It replaces all earlier
+> versions of this prompt. Changes in v3: research threads with paired analyst and
+> Claude pages; `methods/` and `reports/` replace `playbooks/` and `products/`;
+> no sample data is created in the repository.
+
 > Paste everything below the line into Claude Code, started at the root of an empty
 > (or new) clone of the GitLab project that will hold the knowledge base.
 > It is written for an airgapped environment: no internet, no plugin marketplace,
